@@ -1,16 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Shield, TrendingUp, TrendingDown } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { dashboardMetricsQuery } from '../dashboardMetricsQuery';
 import { useQuery } from '@tanstack/react-query';
 import DashboardMetricsStatus from './DashboardMetricsStatus';
 
 export default function ThreatOverviewWidget({ globalFilters, refreshKey }) {
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['dashboard-metrics', globalFilters],
-    queryFn: async () => {
-      const result = await base44.functions.invoke('dashboardMetrics', globalFilters);
-      return result.data;
-    },
+    ...dashboardMetricsQuery(globalFilters),
     refetchInterval: 30000
   });
   const previousRefreshKey = useRef(refreshKey);

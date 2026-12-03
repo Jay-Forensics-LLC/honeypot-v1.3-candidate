@@ -6,7 +6,8 @@
  */
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { requireAuth, requireOrg, safeJson, orgScopedFilter, sanitizeError } from './helpers/security.js';
+import { requireAuth, requireOrg, safeJson, orgScopedFilter, sanitizeError } from './helpers/security.ts';
+import { requirePermission } from './helpers/auth.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -15,7 +16,7 @@ Deno.serve(async (req) => {
     const orgId = requireOrg(user);
     
     // Permission check
-    await requirePermission(base44, user, 'dashboards.view');
+    requirePermission(user, 'dashboards.view');
     
     const {
       time_range = '7d',

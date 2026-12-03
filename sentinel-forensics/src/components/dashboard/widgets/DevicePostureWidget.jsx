@@ -1,18 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Smartphone } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { dashboardMetricsQuery } from '../dashboardMetricsQuery';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import DashboardMetricsStatus from './DashboardMetricsStatus';
 
 export default function DevicePostureWidget({ globalFilters, refreshKey }) {
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['dashboard-metrics', globalFilters],
-    queryFn: async () => {
-      const result = await base44.functions.invoke('dashboardMetrics', globalFilters);
-      return result.data;
-    }
-  });
+  const { data, isLoading, isError, refetch } = useQuery(dashboardMetricsQuery(globalFilters));
   const previousRefreshKey = useRef(refreshKey);
 
   useEffect(() => {

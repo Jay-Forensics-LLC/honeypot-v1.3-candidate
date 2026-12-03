@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { base44 } from '@/api/base44Client';
+import { dashboardMetricsQuery } from '../components/dashboard/dashboardMetricsQuery';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FilterBar from '../components/dashboard/FilterBar';
 import DashboardGrid from '../components/dashboard/DashboardGrid';
@@ -51,11 +52,7 @@ export default function CustomDashboard() {
 
   // Load metrics for critical alerts to trigger confetti
   const { data: metrics } = useQuery({
-    queryKey: ['dashboard-metrics', currentLayout.globalFilters],
-    queryFn: async () => {
-      const result = await base44.functions.invoke('dashboardMetrics', currentLayout.globalFilters);
-      return result.data;
-    },
+    ...dashboardMetricsQuery(currentLayout.globalFilters),
     refetchInterval: 30000
   });
 

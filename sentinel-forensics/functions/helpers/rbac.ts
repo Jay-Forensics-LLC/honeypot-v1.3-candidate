@@ -18,7 +18,9 @@ export type Permission =
   | "device:action"
   | "evidence:upload"
   | "evidence:download"
-  | "admin:settings";
+  | "admin:settings"
+  | "dashboards.view"
+  | "dashboards.edit";
 
 /**
  * Get all permissions for a user based on their role
@@ -41,6 +43,8 @@ export function getUserPermissions(user: any): Set<Permission> {
     permissions.add('evidence:upload');
     permissions.add('evidence:download');
     permissions.add('admin:settings');
+    permissions.add('dashboards.view');
+    permissions.add('dashboards.edit');
     return permissions;
   }
   

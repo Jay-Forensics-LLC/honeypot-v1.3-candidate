@@ -1,5 +1,5 @@
 import React from 'react';
-import { base44 } from '@/api/base44Client';
+import { dashboardMetricsQuery } from '../dashboardMetricsQuery';
 import { useQuery } from '@tanstack/react-query';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
@@ -13,11 +13,7 @@ const COLORS = {
 
 export default function AlertsBySeverityWidget({ globalFilters, refreshKey }) {
   const { data, isLoading } = useQuery({
-    queryKey: ['dashboard-metrics', globalFilters, refreshKey],
-    queryFn: async () => {
-      const result = await base44.functions.invoke('dashboardMetrics', globalFilters);
-      return result.data;
-    },
+    ...dashboardMetricsQuery(globalFilters, refreshKey),
     refetchInterval: 30000
   });
 

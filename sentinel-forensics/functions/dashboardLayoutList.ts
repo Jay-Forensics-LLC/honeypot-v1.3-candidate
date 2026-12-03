@@ -4,7 +4,7 @@
  */
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { requireAuth, requireOrg, orgScopedFilter, sanitizeError } from './helpers/security.ts';
+import { requireAuth, requireOrg, sanitizeError } from './helpers/security.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -34,6 +34,7 @@ Deno.serve(async (req) => {
         id: l.id,
         name: l.name,
         description: l.description,
+        layout_json: l.layout_json,
         is_default: l.is_default,
         visibility: l.visibility,
         version: l.version,
@@ -45,6 +46,7 @@ Deno.serve(async (req) => {
         id: l.id,
         name: l.name,
         description: l.description,
+        layout_json: l.layout_json,
         visibility: l.visibility,
         created_date: l.created_date,
         owner_user_id: l.owner_user_id

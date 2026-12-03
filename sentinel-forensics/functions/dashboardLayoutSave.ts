@@ -4,7 +4,8 @@
  */
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { requireAuth, requireOrg, safeJson, orgScopedFilter, sanitizeError } from './helpers/security.js';
+import { requireAuth, requireOrg, safeJson, sanitizeError } from './helpers/security.ts';
+import { requirePermission } from './helpers/auth.ts';
 
 const MAX_LAYOUT_SIZE = 50 * 1024; // 50KB
 const MAX_WIDGETS = 20;
@@ -17,7 +18,7 @@ Deno.serve(async (req) => {
     const orgId = requireOrg(user);
     
     // Permission check
-    await requirePermission(base44, user, 'dashboards.edit');
+    requirePermission(user, 'dashboards.edit');
     
     const {
       layout_id,
