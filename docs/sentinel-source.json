@@ -2,13 +2,13 @@
   "schema_version": 1,
   "repository": "https://github.com/Jay-Forensics-LLC/sentinel-forensics",
   "commit": "187bec14835fc9497b05594ca467a49259553d64",
-  "git_tree": "699a73e1c5c4bcc8c11a944c0fb9d3f68a1d2109",
+  "git_tree": "ea689f8cd1901e861fe1e5e4e460e02ea2692a51",
   "prefix": "sentinel-forensics",
-  "files": 1449,
-  "bytes": 11532346,
+  "files": 1451,
+  "bytes": 11539413,
   "license": "AGPL-3.0",
   "license_sha256": "7f8f48e4266aa8fd3033dfaa4bb7f6e83a60c6e099f82d4959b81de90e67cd8f",
-  "import_method": "Complete committed upstream tree with 66 recorded replacements and 33 local additions; Git metadata/history and untracked files excluded.",
+  "import_method": "Complete committed upstream tree with 67 recorded replacements and 35 local additions; Git metadata/history and untracked files excluded.",
   "upstream_git_tree": "45e7025dd351732dfa0d321362891ff353f8b940",
   "upstream_bytes": 11448833,
   "patches": [
@@ -739,6 +739,26 @@
       "upstream_sha256": "711a0eec65d9210510d4e1a0af6e5b64f70c1a10acc20d19d0b152a15b5aa2d0",
       "sha256": "eb63dfd400d49103a658b90deadb6a372ffb8abe730cace75142d12bdd5564e0",
       "reason": "Exclude retained Markdown documents with JSX suffixes from JavaScript linting."
+    },
+    {
+      "path": "src/components/ui/slider.jsx",
+      "operation": "replace",
+      "upstream_blob": "6062ce5e4b36a90b148d55eb0cb080ac3f47330c",
+      "upstream_sha256": "1761bfaa0a06480b76b31511e4a5c24903b407732e027fc11ad615dd3d93a562",
+      "sha256": "deb7f79e78997bab4eef156e8c7cf9d4da5598671a3a29cc679fad75f30b0c74",
+      "reason": "Render a slider thumb for each controlled or default value."
+    },
+    {
+      "path": "tests/slider.test.js",
+      "operation": "add",
+      "sha256": "68d687a0a7132cbc0515c531977948513f4eba1f54e902402f7032926d2399ce",
+      "reason": "Test slider thumb counts for controlled, default and implicit values."
+    },
+    {
+      "path": "tests/browser/test_slider.py",
+      "operation": "add",
+      "sha256": "3f64510eb2104a70139d10bada3348ad5e6f733f1223881ce78bb642af489392",
+      "reason": "Exercise slider keyboard and pointer behavior in a browser."
     }
   ]
 }

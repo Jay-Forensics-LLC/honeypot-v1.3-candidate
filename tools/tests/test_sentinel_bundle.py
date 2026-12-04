@@ -93,6 +93,32 @@ class SentinelSnapshot(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(self.root)
 
+    def test_recorded_addition_in_new_directories_preserves_upstream_identity(self):
+        addition = self.source / 'tests/browser/test.txt'
+        addition.parent.mkdir(parents=True)
+        addition.write_bytes(b'Local overlay\n')
+        blob = _object('blob', addition.read_bytes())
+        browser = _object('tree', b'100644 test.txt\0' + blob)
+        tests = _object('tree', b'40000 browser\0' + browser)
+        root_entries = [
+            (path.name.encode(), b'100644 ' + path.name.encode() + b'\0' +
+             _object('blob', path.read_bytes()))
+            for path in self.source.iterdir() if path.is_file()
+        ]
+        root_entries.append((b'tests/', b'40000 tests\0' + tests))
+        receipt = self.root / 'docs/sentinel-source.json'
+        manifest = json.loads(receipt.read_text())
+        manifest.update(upstream_git_tree=manifest['git_tree'],
+                        git_tree=_object('tree', b''.join(data for _, data in sorted(root_entries))).hex(),
+                        files=3, bytes=46,
+                        patches=[{'path': 'tests/browser/test.txt', 'operation': 'add',
+                                  'sha256': hashlib.sha256(addition.read_bytes()).hexdigest()}])
+        receipt.write_text(json.dumps(manifest))
+        self.assertEqual(check(self.root)['upstream_git_tree'], manifest['upstream_git_tree'])
+        addition.write_bytes(b'Unexpected content\n')
+        with self.assertRaises(ValueError):
+            check(self.root)
+
     def test_recorded_rename_preserves_upstream_identity(self):
         source = self.source / 'README.md'
         renamed = self.source / 'README-renamed.md'

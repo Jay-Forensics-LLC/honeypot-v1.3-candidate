@@ -79,11 +79,14 @@ def check(root=ROOT):
             if upstream is not None:
                 upstream_entries.append((upstream_key, mode + b' ' + upstream_name + b'\0' + upstream))
         return (_object('tree', b''.join(data for _, data in sorted(entries))),
-                _object('tree', b''.join(data for _, data in sorted(upstream_entries))))
+                _object('tree', b''.join(data for _, data in sorted(upstream_entries)))
+                if upstream_entries else None)
 
     if source.is_symlink() or not source.is_dir():
         raise ValueError('Bundled Sentinel source is missing')
     effective, original = tree(source)
+    if original is None:
+        original = _object('tree', b'')
     actual = effective.hex()
     if (actual != manifest['git_tree'] or original.hex() != manifest.get('upstream_git_tree', actual) or
             observed_patches != set(patches) or files != manifest['files'] or total != manifest['bytes'] or
