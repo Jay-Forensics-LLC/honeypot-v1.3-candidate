@@ -34,6 +34,16 @@ class SuiteLogging(unittest.TestCase):
         with patch.dict(os.environ, {'HP_LOG_LEVEL': 'invalid'}):
             self.assertEqual(SuiteLog(self.root).level, 'INFO')
 
+    def test_filtered_startup_checks_private_sink(self):
+        for level in ('WARNING', 'ERROR', 'CRITICAL'):
+            log = SuiteLog(self.root, 'incidentd', level=level)
+            self.assertTrue(log.record_startup('incidentd.started'))
+            self.assertEqual(log.path.read_bytes(), b'')
+            log.path.unlink()
+            log.path.mkdir()
+            self.assertFalse(log.record_startup('incidentd.started'))
+            log.path.rmdir()
+
     def test_incidentd_sink_is_private_separate_and_explicitly_readable(self):
         self.assertTrue(SuiteLog(self.root, 'health').event('health.completed'))
         self.assertTrue(SuiteLog(self.root, 'guard').event('guard.checked'))

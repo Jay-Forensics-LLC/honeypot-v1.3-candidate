@@ -226,7 +226,7 @@ Deno.serve(async (req) => {
         // Stage 9: Create evidence record
         const evidenceId = `EVD-${Date.now()}`;
         
-        await base44.entities.EvidenceV2.create({
+        const record = await base44.entities.EvidenceV2.create({
             evidence_id: evidenceId,
             case_id: caseId,
             evidence_number: `EVD-${Date.now()}`,
@@ -271,7 +271,8 @@ Deno.serve(async (req) => {
 
         return Response.json({
             success: true,
-            evidence_id: evidenceId,
+            evidence_id: record.id,
+            evidence_label: evidenceId,
             file_uri: fileUri,
             sha256: sha256Hash,
             file_size: file.size,

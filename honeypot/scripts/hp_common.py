@@ -167,6 +167,11 @@ def _append_log(log, data):
         encoded = encoded[written:]
 
 
+def check_private_log_writable(path):
+    with _open_log(path, private=True):
+        pass
+
+
 def append_json(path, data, rotate=False, *, private=False):
     with _open_log(path, rotate, private=private) as log:
         _append_log(log, data)

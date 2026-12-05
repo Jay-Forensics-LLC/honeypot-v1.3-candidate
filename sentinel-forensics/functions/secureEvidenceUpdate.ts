@@ -44,7 +44,8 @@ Deno.serve(async (req) => {
     validateOrgAccess(user, evidence);
 
     // Block certain immutable fields
-    const blockedFields = ['id', 'created_date', 'organization_id', 'file_hash', 'collected_by'];
+    const blockedFields = ['id', 'created_date', 'organization_id', 'file_hash', 'collected_by',
+      'file_hash_sha256', 'sha256_hash', 'is_verified', 'verification_timestamp', 'verified_by'];
     const sanitizedUpdates = { ...updates };
     blockedFields.forEach(field => delete sanitizedUpdates[field]);
 

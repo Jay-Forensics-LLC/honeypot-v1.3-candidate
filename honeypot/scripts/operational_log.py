@@ -15,7 +15,7 @@ import stat
 import threading
 import uuid
 
-from hp_common import ROOT, append_json
+from hp_common import ROOT, append_json, check_private_log_writable
 
 LEVELS = {'DEBUG': 10, 'INFO': 20, 'WARNING': 30, 'ERROR': 40, 'CRITICAL': 50}
 COMPONENTS = frozenset(('suite', 'cli', 'dashboard', 'imports', 'store', 'jobs',
@@ -177,6 +177,15 @@ class SuiteLog:
         selected = level if level is not None else os.environ.get('HP_LOG_LEVEL', 'INFO')
         self.level = selected.upper() if isinstance(selected, str) and selected.upper() in LEVELS else 'INFO'
         self._state = _backend_state(self.path)
+
+    def record_startup(self, event_code):
+        if LEVELS[self.level] <= LEVELS['INFO']:
+            return self.event(event_code)
+        try:
+            check_private_log_writable(self.path)
+        except (OSError, ValueError):
+            return False
+        return True
 
     def child(self, component):
         return SuiteLog(self.root, component, self.level, self.sink)

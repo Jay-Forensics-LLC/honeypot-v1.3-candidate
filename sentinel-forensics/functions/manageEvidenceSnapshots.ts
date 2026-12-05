@@ -5,6 +5,11 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
  * Creates immutable point-in-time snapshots of evidence for forensic defensibility
  */
 
+function byEvidenceId(a, b) {
+  if (a.evidence_id === b.evidence_id) return 0;
+  return a.evidence_id < b.evidence_id ? -1 : 1;
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -76,7 +81,7 @@ Deno.serve(async (req) => {
         }));
 
         // Calculate snapshot hash
-        const snapshotContent = JSON.stringify(snapshotItems);
+        const snapshotContent = JSON.stringify(snapshotItems.sort(byEvidenceId));
         const encoder = new TextEncoder();
         const data = encoder.encode(snapshotContent);
         const hashBuffer = await crypto.subtle.digest('SHA-256', data);
@@ -98,6 +103,7 @@ Deno.serve(async (req) => {
           evidence_count: flatEvidence.length,
           snapshot_metadata: {
             case_status: caseStatus,
+            hash_order: 'evidence_id',
             purpose: purpose || 'General analysis',
             notes: notes || ''
           }
@@ -177,6 +183,11 @@ Deno.serve(async (req) => {
         const items = await base44.entities.EvidenceSnapshotItem.filter({
           snapshot_id: snapshotId
         });
+
+        // Legacy snapshots used the original query order.
+        if (snapshot.snapshot_metadata?.hash_order === 'evidence_id') {
+          items.sort(byEvidenceId);
+        }
 
         // Recalculate hash
         const snapshotContent = JSON.stringify(items.map(i => ({

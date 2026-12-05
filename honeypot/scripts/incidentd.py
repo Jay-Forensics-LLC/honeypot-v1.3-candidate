@@ -580,7 +580,7 @@ class Engine:
 if __name__=='__main__':
     os.umask(0o027)
     suite_log = SuiteLog(ROOT, 'incidentd')
-    if not suite_log.event('incidentd.started'):
+    if not suite_log.record_startup('incidentd.started'):
         raise RuntimeError('incidentd diagnostics unavailable')
     engine=Engine()
     while True:

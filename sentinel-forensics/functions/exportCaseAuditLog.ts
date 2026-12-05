@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
 
     const caseLogs = allLogs
       .filter(log => 
-        log.metadata?.case_id === caseId || 
+        log.case_id === caseId || log.metadata?.case_id === caseId ||
         log.description?.includes(caseData.case_number)
       )
       .sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
