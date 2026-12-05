@@ -2,13 +2,13 @@
   "schema_version": 1,
   "repository": "https://github.com/Jay-Forensics-LLC/sentinel-forensics",
   "commit": "187bec14835fc9497b05594ca467a49259553d64",
-  "git_tree": "a55383a6317f302c8d391c4a77390c9c81f4e207",
+  "git_tree": "b54a80dc92f0465f43c1368485ac7fcd18f0f338",
   "prefix": "sentinel-forensics",
-  "files": 1453,
-  "bytes": 11544937,
+  "files": 1454,
+  "bytes": 11549015,
   "license": "AGPL-3.0",
   "license_sha256": "7f8f48e4266aa8fd3033dfaa4bb7f6e83a60c6e099f82d4959b81de90e67cd8f",
-  "import_method": "Complete committed upstream tree with 70 recorded replacements and 37 local additions; Git metadata/history and untracked files excluded.",
+  "import_method": "Complete committed upstream tree with 74 recorded replacements and 38 local additions; Git metadata/history and untracked files excluded.",
   "upstream_git_tree": "45e7025dd351732dfa0d321362891ff353f8b940",
   "upstream_bytes": 11448833,
   "patches": [
@@ -795,6 +795,44 @@
       "sha256": "ef9549fd271980f6ecc29f790d60001f1c2ccfe75e2967803cac7826d9945f34",
       "reason": "Scope alert notification delivery to the authenticated organization and verify the boundary offline.",
       "operation": "add"
+    },
+    {
+      "path": "functions/exportCaseAuditLog.ts",
+      "operation": "replace",
+      "upstream_blob": "6b952d7635b83d67cb2f8e9febf439a1556c4f8d",
+      "upstream_sha256": "956e4d09d0aef95fd713ca3334137967c90d5743180f2320138f2d12889bdbf1",
+      "sha256": "bde1e468d17e859b14c43ea7763ca5e65187dae6eadc7a2e683457da01c6e9ed",
+      "reason": "Include audit entries with a top-level case association."
+    },
+    {
+      "path": "functions/manageEvidenceSnapshots.ts",
+      "operation": "replace",
+      "upstream_blob": "4349ef430d25226fe266c706e6b88f413d1325ef",
+      "upstream_sha256": "79fd2f3649a4b109367c5aae866a09012aa5c825c0a913c3b5b08ea12684e313",
+      "sha256": "b1c43d6355a4e68b42857e688595baea58d352319edbf88512701273ca1fba6e",
+      "reason": "Record deterministic snapshot hash ordering while retaining legacy verification."
+    },
+    {
+      "path": "functions/secureEvidenceUpdate.ts",
+      "operation": "replace",
+      "upstream_blob": "be8c008d968b22169b1d8361ca2057a9c199ccf7",
+      "upstream_sha256": "6e3be5196a775e512a17d2ee84abba071efe8c8f42941b3de41c98bbb1b29036",
+      "sha256": "2ca6e5ab2e2f041ec51590872f57e61ce6f1099898397b1cab60be52e6f61a36",
+      "reason": "Protect evidence hash and verification fields from metadata updates."
+    },
+    {
+      "path": "functions/secureFileUpload.ts",
+      "operation": "replace",
+      "upstream_blob": "6b006265a80d5c2347ff4c1d15dc8df389a85b7f",
+      "upstream_sha256": "14b04a245e6c61235fcbdf9442aa80b14874248a762324bfebd65b05c32bad64",
+      "sha256": "c458a315f381bbeb85495884282ee8387c22785432062aabe842c972df750739",
+      "reason": "Return the provider evidence record ID and retain the generated label."
+    },
+    {
+      "path": "tests/evidence-review.test.js",
+      "operation": "add",
+      "sha256": "ecb86c999ec7b377bd72aad9fec16613d9bcd81c87ab1140035e2d256dd122c9",
+      "reason": "Test evidence updates, snapshot verification and case audit association."
     }
   ]
 }
