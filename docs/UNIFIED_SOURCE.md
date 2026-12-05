@@ -57,9 +57,9 @@ Sentinel source. Default completed-case storage is the ignored
 tree, inventory totals and license digest. `tools/validate_sentinel_bundle.py`
 reconstructs the Git tree from the bundled file bytes and Git file modes without
 requiring a nested Git checkout. The import includes the complete committed tree,
-with 67 recorded replacements and 35 local additions; upstream Git
-metadata/history and untracked files are not copied. The current bundle has 1,451
-files: the 1,416 pinned upstream files plus the 35 recorded additions.
+with 70 recorded replacements and 37 local additions; upstream Git
+metadata/history and untracked files are not copied. The current bundle has 1,453
+files: the 1,416 pinned upstream files plus the 37 recorded additions.
 
 The original license, source notices, upstream documentation and retained test
 fixtures stay with the imported source. See
@@ -88,3 +88,10 @@ recorded patch closes test-owned descriptors on setup/diagnostic failure after P
 review; production reconstruction behavior is unchanged. Later local source
 changes are listed individually in the manifest. Snapshot validation verifies the
 upstream and effective trees; all 1,416 upstream files and the license remain.
+
+For Sentinel Slack and email alert delivery, provision the server secret
+`SENTINEL_NOTIFICATION_ROUTES` as a JSON object keyed by organization ID.
+Each entry may contain `slack_webhook_url` and `email_to_address_default`.
+Provision only destinations approved by that organization. An absent route
+blocks alert delivery for that channel. Explicit test sends use synthetic
+content and may use the destination entered in Notification Settings.

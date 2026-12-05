@@ -16,14 +16,19 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
+        const organization_id = user.organization_id;
+        if (typeof organization_id !== 'string' || !organization_id.trim()) {
+            return Response.json({ error: 'Organization required' }, { status: 403 });
+        }
+
         const { alert_id } = await req.json();
 
-        if (!alert_id) {
+        if (typeof alert_id !== 'string' || !alert_id.trim()) {
             return Response.json({ error: 'alert_id required' }, { status: 400 });
         }
 
         // Get alert
-        const alerts = await base44.asServiceRole.entities.Alert.filter({ id: alert_id });
+        const alerts = await base44.asServiceRole.entities.Alert.filter({ id: alert_id, organization_id });
         
         if (alerts.length === 0) {
             return Response.json({ error: 'Alert not found' }, { status: 404 });
@@ -36,6 +41,7 @@ Deno.serve(async (req) => {
         if (alert.source?.startsWith('AlertRule:')) {
             const ruleName = alert.source.replace('AlertRule: ', '');
             const rules = await base44.asServiceRole.entities.SIEMAlertRule.filter({
+                organization_id,
                 rule_name: ruleName
             });
             alertRule = rules[0];
@@ -45,6 +51,7 @@ Deno.serve(async (req) => {
 
         // Get user preferences
         const targetUser = await base44.asServiceRole.entities.User.filter({
+            organization_id,
             email: alert.created_by || user.email
         });
 
@@ -69,6 +76,7 @@ Deno.serve(async (req) => {
 
         // Always create UI toast notification
         const uiNotif = await base44.asServiceRole.entities.SentNotification.create({
+            organization_id,
             notification_id: `NOTIF-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
             alert_id: alert.id,
             alert_rule_id: alertRule?.rule_id || null,
@@ -150,6 +158,7 @@ View full details in Sentinel Forensics dashboard.
     });
 
     return await base44.asServiceRole.entities.SentNotification.create({
+        organization_id: alert.organization_id,
         notification_id: `EMAIL-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         alert_id: alert.id,
         alert_rule_id: null,

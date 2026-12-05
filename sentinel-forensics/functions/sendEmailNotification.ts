@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { organizationDestination } from './helpers/notificationDestination.ts';
 
 /**
  * EMAIL NOTIFICATION SERVICE (SendGrid/SMTP)
@@ -22,7 +23,16 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
+        const organization_id = user.organization_id;
+        if (typeof organization_id !== 'string' || !organization_id.trim()) {
+            return Response.json({ error: 'Organization required' }, { status: 403 });
+        }
+
         const { alert_id, recipient, test_mode = false } = await req.json();
+
+        if (typeof test_mode !== 'boolean' || (!test_mode && (typeof alert_id !== 'string' || !alert_id.trim()))) {
+            return Response.json({ error: 'A valid alert ID or explicit test mode is required' }, { status: 400 });
+        }
 
         const startTime = Date.now();
         let alert = null;
@@ -30,7 +40,7 @@ Deno.serve(async (req) => {
         let body = 'This is a test email to verify your notification settings.';
 
         if (alert_id && !test_mode) {
-            const alerts = await base44.asServiceRole.entities.Alert.filter({ id: alert_id });
+            const alerts = await base44.asServiceRole.entities.Alert.filter({ id: alert_id, organization_id });
             
             if (alerts.length === 0) {
                 return Response.json({ error: 'Alert not found' }, { status: 404 });
@@ -41,7 +51,12 @@ Deno.serve(async (req) => {
             body = generateAlertEmailBody(alert);
         }
 
-        const emailRecipient = recipient || user.email;
+        const emailRecipient = test_mode
+            ? recipient || user.email
+            : organizationDestination(organization_id, 'email_to_address_default');
+        if (!emailRecipient) {
+            return Response.json({ error: 'Organization email destination unavailable' }, { status: 409 });
+        }
 
         let result;
         
@@ -54,6 +69,7 @@ Deno.serve(async (req) => {
         const duration = Date.now() - startTime;
 
         const logEntry = await base44.asServiceRole.entities.NotificationLog.create({
+            organization_id,
             log_id: `LOG-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
             notification_type: 'email',
             destination: emailRecipient,
@@ -68,6 +84,7 @@ Deno.serve(async (req) => {
 
         if (result.success && !test_mode) {
             await base44.asServiceRole.entities.SentNotification.create({
+                organization_id,
                 notification_id: `NOTIF-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
                 alert_id: alert.id,
                 recipient: emailRecipient,
@@ -83,6 +100,7 @@ Deno.serve(async (req) => {
             success: result.success,
             simulated: !SMTP_PASSWORD,
             recipient: emailRecipient,
+            organization_id,
             log_id: logEntry.log_id,
             duration_ms: duration,
             error: result.error

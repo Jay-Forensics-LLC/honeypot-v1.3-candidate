@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { organizationDestination } from './helpers/notificationDestination.ts';
 
 /**
  * SLACK NOTIFICATION SERVICE
@@ -16,7 +17,16 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { alert_id, webhook_url, channel, test_mode = false } = await req.json();
+        const organization_id = user.organization_id;
+        if (typeof organization_id !== 'string' || !organization_id.trim()) {
+            return Response.json({ error: 'Organization required' }, { status: 403 });
+        }
+
+        const { alert_id, webhook_url, test_mode = false } = await req.json();
+
+        if (typeof test_mode !== 'boolean' || (!test_mode && (typeof alert_id !== 'string' || !alert_id.trim()))) {
+            return Response.json({ error: 'A valid alert ID or explicit test mode is required' }, { status: 400 });
+        }
 
         const startTime = Date.now();
         let alert = null;
@@ -32,32 +42,39 @@ Deno.serve(async (req) => {
         };
 
         if (alert_id && !test_mode) {
-            const alerts = await base44.asServiceRole.entities.Alert.filter({ id: alert_id });
+            const alerts = await base44.asServiceRole.entities.Alert.filter({ id: alert_id, organization_id });
             
             if (alerts.length === 0) {
                 return Response.json({ error: 'Alert not found' }, { status: 404 });
             }
 
             alert = alerts[0];
-            slackMessage = generateSlackMessage(alert, channel);
+            slackMessage = generateSlackMessage(alert);
         }
 
-        const targetWebhook = webhook_url || (await getDefaultWebhook(user.email, base44));
+        const targetWebhook = test_mode
+            ? webhook_url || (await getDefaultWebhook(user.email, organization_id, base44))
+            : organizationDestination(organization_id, 'slack_webhook_url');
+
+        if (!test_mode && !targetWebhook?.startsWith('https://hooks.slack.com/')) {
+            return Response.json({ error: 'Organization Slack destination unavailable' }, { status: 409 });
+        }
 
         let result;
 
         if (targetWebhook && targetWebhook.startsWith('https://hooks.slack.com/')) {
             result = await sendToSlack(targetWebhook, slackMessage);
         } else {
-            result = simulateSlackSend(targetWebhook || 'no-webhook-configured', slackMessage);
+            result = simulateSlackSend();
         }
 
         const duration = Date.now() - startTime;
 
         await base44.asServiceRole.entities.NotificationLog.create({
+            organization_id,
             log_id: `LOG-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
             notification_type: 'slack',
-            destination: channel || targetWebhook || 'unknown',
+            destination: 'slack',
             status: result.success ? 'success' : 'failed',
             related_alert_id: alert?.id || null,
             payload: slackMessage,
@@ -69,9 +86,10 @@ Deno.serve(async (req) => {
 
         if (result.success && !test_mode && alert) {
             await base44.asServiceRole.entities.SentNotification.create({
+                organization_id,
                 notification_id: `NOTIF-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
                 alert_id: alert.id,
-                recipient: channel || 'slack',
+                recipient: 'slack',
                 channel: 'slack',
                 status: 'sent',
                 sent_at: new Date().toISOString(),
@@ -97,8 +115,9 @@ Deno.serve(async (req) => {
     }
 });
 
-async function getDefaultWebhook(userEmail, base44) {
+async function getDefaultWebhook(userEmail, organization_id, base44) {
     const settings = await base44.asServiceRole.entities.NotificationSettings.filter({
+        organization_id,
         user_email: userEmail,
         slack_enabled: true
     });
@@ -110,6 +129,7 @@ async function sendToSlack(webhookUrl, message) {
     try {
         const response = await fetch(webhookUrl, {
             method: 'POST',
+            redirect: 'error',
             headers: {
                 'Content-Type': 'application/json'
             },
@@ -133,19 +153,14 @@ async function sendToSlack(webhookUrl, message) {
     }
 }
 
-function simulateSlackSend(destination, message) {
-    console.log('💬 SIMULATED SLACK SEND:', {
-        destination,
-        message_preview: message.text || message.blocks?.[0]?.text?.text
-    });
-
+function simulateSlackSend() {
     return {
         success: true,
         simulated: true
     };
 }
 
-function generateSlackMessage(alert, channel) {
+function generateSlackMessage(alert) {
     const severityEmoji = {
         critical: '🚨',
         high: '⚠️',
@@ -154,7 +169,6 @@ function generateSlackMessage(alert, channel) {
     };
 
     const emoji = severityEmoji[alert.severity] || '🔔';
-    const channelPrefix = channel ? `<!channel> ` : '';
 
     return {
         text: `${emoji} ${alert.severity.toUpperCase()} Security Alert: ${alert.title}`,

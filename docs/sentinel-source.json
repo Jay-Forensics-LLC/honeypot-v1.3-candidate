@@ -2,13 +2,13 @@
   "schema_version": 1,
   "repository": "https://github.com/Jay-Forensics-LLC/sentinel-forensics",
   "commit": "187bec14835fc9497b05594ca467a49259553d64",
-  "git_tree": "ea689f8cd1901e861fe1e5e4e460e02ea2692a51",
+  "git_tree": "a55383a6317f302c8d391c4a77390c9c81f4e207",
   "prefix": "sentinel-forensics",
-  "files": 1451,
-  "bytes": 11539413,
+  "files": 1453,
+  "bytes": 11544937,
   "license": "AGPL-3.0",
   "license_sha256": "7f8f48e4266aa8fd3033dfaa4bb7f6e83a60c6e099f82d4959b81de90e67cd8f",
-  "import_method": "Complete committed upstream tree with 67 recorded replacements and 35 local additions; Git metadata/history and untracked files excluded.",
+  "import_method": "Complete committed upstream tree with 70 recorded replacements and 37 local additions; Git metadata/history and untracked files excluded.",
   "upstream_git_tree": "45e7025dd351732dfa0d321362891ff353f8b940",
   "upstream_bytes": 11448833,
   "patches": [
@@ -759,6 +759,42 @@
       "operation": "add",
       "sha256": "3f64510eb2104a70139d10bada3348ad5e6f733f1223881ce78bb642af489392",
       "reason": "Exercise slider keyboard and pointer behavior in a browser."
+    },
+    {
+      "path": "functions/dispatchAlertNotifications.ts",
+      "sha256": "55c2e8b72e93049bba713c347af518f418c82f1e8ff46e3b1d1b991e14aa16f6",
+      "reason": "Scope alert notification delivery to the authenticated organization and verify the boundary offline.",
+      "operation": "replace",
+      "upstream_blob": "2dcbd1e72b3dc7f3f4fca804575f525a96bd3b39",
+      "upstream_sha256": "e40c746573989518e21c10a8a257262ee0274a6301496cd217ad18d46716d9f5"
+    },
+    {
+      "path": "functions/helpers/notificationDestination.ts",
+      "sha256": "b317d24b2da5e78cbee3bf61273a3441f50784d43fb027cc5a8e30f3224987ff",
+      "reason": "Scope alert notification delivery to the authenticated organization and verify the boundary offline.",
+      "operation": "add"
+    },
+    {
+      "path": "functions/sendEmailNotification.ts",
+      "sha256": "3bada814e880312fd725a5842fd6f4c6a95cc3ac0e62816a1d4cb4016cd8cf61",
+      "reason": "Scope alert notification delivery to the authenticated organization and verify the boundary offline.",
+      "operation": "replace",
+      "upstream_blob": "3b220f9f01da31195454ff15f830f0e4f767c68b",
+      "upstream_sha256": "ef5c8c8a6bbe669b2babfcf0a64afb58ff2523dbe5dcd596047a17b081fb1a16"
+    },
+    {
+      "path": "functions/sendSlackNotification.ts",
+      "sha256": "8ef0645d2336fdb5d076a9828e984c149142479a0126e05d4cb3f8f4138fa639",
+      "reason": "Scope alert notification delivery to the authenticated organization and verify the boundary offline.",
+      "operation": "replace",
+      "upstream_blob": "43268820c0207577236f440dfa17741375c5be54",
+      "upstream_sha256": "f33b260f65d311d6c75f9de30f6ff4b19bfeeae8c04297a129353a527b94b6b9"
+    },
+    {
+      "path": "functions/tests/notificationScope.test.mjs",
+      "sha256": "ef9549fd271980f6ecc29f790d60001f1c2ccfe75e2967803cac7826d9945f34",
+      "reason": "Scope alert notification delivery to the authenticated organization and verify the boundary offline.",
+      "operation": "add"
     }
   ]
 }
