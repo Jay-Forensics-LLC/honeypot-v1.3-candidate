@@ -54,34 +54,11 @@
       "verification_status": "Digest reference supplied by Dependabot; registry manifest and platform digests were not independently verified in this repair."
     },
     {
-      "image": "grafana/alloy:v1.21.3",
-      "digest": "sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4",
-      "reference": "grafana/alloy:v1.21.3@sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4",
-      "source": "https://hub.docker.com/v2/repositories/grafana/alloy/tags/v1.21.3",
-      "last_updated": "2026-10-28T17:26:52.659836Z",
-      "checked_at": "2026-11-04T05:03:50Z",
-      "platforms": [
-        {
-          "architecture": "amd64",
-          "os": "linux",
-          "digest": "sha256:5ed61e8ab102bdf590ea3d67c5e29dfb5837f5b4660a1d2a0db4b8160553e9e7"
-        },
-        {
-          "architecture": "ppc64le",
-          "os": "linux",
-          "digest": "sha256:118d5b8c7b5a8f973b5feb9c223ed28250684426afa15985d9c411285a6658cd"
-        },
-        {
-          "architecture": "arm64",
-          "os": "linux",
-          "digest": "sha256:c8dec1ae35cf39ffc2291611e8211c3a8c79d560e641b024ffcab9901e5215ff"
-        },
-        {
-          "architecture": "s390x",
-          "os": "linux",
-          "digest": "sha256:dc63a04602a55f6147e2502b45782deb94b0425594f9ce45304785b379f46e81"
-        }
-      ]
+      "image": "grafana/alloy:v1.22.0",
+      "digest": "sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+      "reference": "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+      "source": "https://hub.docker.com/v2/repositories/grafana/alloy/tags/v1.22.0",
+      "verification_status": "Digest reference supplied by Dependabot; registry manifest and platform digests were not independently verified in this repair."
     },
     {
       "image": "python:3.12.13-slim-bookworm",
